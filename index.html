@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>لوحة مدير الفرع 2027</title>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#14463a"><title>لوحة مدير الفرع 2027</title>
 <meta name="claude:search" content="لوحة عربية لمتابعة مبيعات موظفي فرع شهرياً: متوسط الفاتورة وUPT وفواتير القطعة الواحدة وحصص الأقسام، مع بحث بالرقم الوظيفي وصورة أداء.">
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -13,9 +13,10 @@ button{background:var(--a);color:var(--bg);font-weight:700;border:0;margin-top:8
 .box{background:var(--c);border-radius:12px;padding:12px;margin-top:10px}.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--l)}
 .idea{border:2px solid var(--g);border-radius:12px;padding:12px;margin-top:10px;line-height:1.9}.idea b{color:var(--g)}img{max-width:100%;border-radius:12px;margin-top:8px}
 </style></head><body><main>
-<h1>لوحة مدير الفرع 2027</h1><div id="cl" style="font-size:12px;color:var(--m);margin-bottom:8px">جاري الاتصال بالسحابة…</div>
+<h1>لوحة مدير الفرع 2027</h1><div id="cl" style="font-size:12px;color:var(--m);margin-bottom:8px"></div>
 <div class="g"><label>الشهر<input type="month" id="mo" value="2027-01"></label><label>ابحث بالرقم الوظيفي<input id="q" inputmode="numeric" list="codes"></label></div><datalist id="codes"></datalist>
-<div id="emp"></div>
+<label>تاريخ التقرير (للإدخال اليدوي)<input type="date" id="rd"></label>
+<button id="snap">📷 صوّر التقرير أو اختر صورته</button><input type="file" id="file" accept="image/*" multiple hidden><div id="rev"></div><div id="emp"></div>
 <h2>الفرع</h2>
 <div class="g"><label>هدف الشهر (ريال)<input id="tg" inputmode="decimal"></label><label>مبيعات نفس الشهر من السنة الماضية<input id="ly" inputmode="decimal"></label></div>
 <div id="br" class="box"></div><div class="g"><label>زوار الفرع هذا الشهر<input id="vis" inputmode="numeric"></label><label>الأيام اللي مضت من الشهر<input id="dp" inputmode="numeric"></label></div><div class="g"><label>عدد أيام الفترة<input id="pd" inputmode="numeric"></label><label>الفواتير المسجلة للعملاء<input id="reg" inputmode="numeric"></label></div><div id="pace" class="box"></div><div class="idea"><b>محاكي الهدف</b><br>لو ارتفع UPT الفرع بمقدار <b id="sv">0.2</b><input type="range" id="sim" min="0" max="1" step="0.1" value="0.2"><div id="so"></div></div><div id="hero" class="box"></div><button id="cm">رسالة تحفيز للموظف اللي بحثت عنه</button><textarea id="ct" rows="6" hidden></textarea><button id="bimg">صورة أداء الفرع</button><div id="bout"></div><button id="yr">الكشف السنوي للسنة المختارة</button><div id="yout"></div>
@@ -29,7 +30,7 @@ try{D=JSON.parse(localStorage.getItem('bm27'))||D}catch(x){}
 let REF=null,boot=false,TM,HAD=false;try{HAD=!!localStorage.getItem('bm27')}catch(x){}
 const cl=v=>$('cl').textContent=v;
 function push(){if(!REF)return;clearTimeout(TM);cl('جاري الحفظ…');TM=setTimeout(async()=>{try{await REF.set({json:JSON.stringify(D),at:D.at||1});cl('☁️ محفوظ في السحابة')}catch(e){cl('تعذر الحفظ السحابي. انسخ بياناتك احتياطياً.')}},1500)}
-async function sync(){try{const db=await window.claude?.use('db'),user=await window.claude?.use('user');if(!db||!user){cl('الحفظ السحابي غير متاح هنا، الحفظ على هذا الجهاز فقط.');return}
+async function sync(){try{const db=await window.claude?.use?.('db'),user=await window.claude?.use?.('user');if(!db||!user){cl('الحفظ على هذا الجهاز، خذ نسخة احتياطية دورياً.');return}
 const ref=db.doc('data/users/'+await user.id()+'/bm'),snap=await ref.get();
 if(snap.exists){const c=snap.data();REF=ref;if(!D.at||c.at>D.at){try{localStorage.setItem('bm27old',JSON.stringify(D))}catch(x){}D=JSON.parse(c.json);try{localStorage.setItem('bm27',c.json)}catch(x){}all();cl('☁️ تم جلب بياناتك من السحابة')}else if(D.at>c.at)push();else cl('☁️ محفوظ في السحابة')}
 else if(!snap.metadata?.fromCache){REF=ref;if(HAD||D.at)push();else cl('☁️ الحفظ السحابي جاهز')}
@@ -53,6 +54,26 @@ return'<div class="idea"><b>'+(g.top?'أنت المتصدر':'تنبيه: الح
 function low(c,k){const r=month(k).r[c]||{},t=total(k),i=n(r.inv),a=[];if(!i||!t.inv)return'';const av=n(r.s)/i,bv=t.s/t.inv,u=P(r)/i,bu=t.pc/t.inv;
 if(av<bv)a.push('متوسط الفاتورة '+f(av,1)+' أقل من الفرع '+f(bv,1));if(u&&u<bu)a.push('UPT '+f(u,2)+' أقل من الفرع '+f(bu,2));
 return a.length?'<div class="idea" style="border-color:#c0392b"><b>⚠️ يحتاج متابعة</b><br>'+a.join('<br>')+'</div>':''}
+function rec(k,c,d,v,old){const m=month(k),h=(m.h=m.h||{}),x=h[c]=h[c]||{},first=Object.keys(m.log||{}).sort()[0];if(!Object.keys(x).length&&n(old)&&first&&first<d)x[first]=n(old);x[d]=n(v)}
+function hist(c,k){const a=Object.entries(month(k).h?.[c]||{}).sort();return a.length>1?'<div class="box"><b>سجل الزيادة</b>'+rows(a.slice(1).map(([d,v],i)=>['من '+a[i][0]+' إلى '+d,f(v-a[i][1])+' (صار '+f(v)+')']))+'</div>':''}
+const esc=v=>String(v??'').replace(/[&<>"]/g,'');
+let SM=null;window.claude?.use?.('sample').then(x=>SM=x).catch(()=>{});
+const KEYS=['s','inv','upt','onep','a01','b02','var','days','c0','c1','c3','c5','c6','c7','c2'];
+async function shrink(file){const b=await createImageBitmap(file),q=Math.min(1,2400/Math.max(b.width,b.height)),cv=document.createElement('canvas');cv.width=b.width*q;cv.height=b.height*q;cv.getContext('2d').drawImage(b,0,0,cv.width,cv.height);return new Promise(z=>cv.toBlob(z,'image/jpeg',.9))}
+async function read(files){const o=$('rev');if(!SM){o.textContent='قراءة الصور غير متاحة هنا. افتح اللوحة من تطبيق Claude.';return}o.textContent='جاري قراءة التقرير… قد تأخذ دقيقة.';
+try{const lim=await SM.limits();if(!lim.images){o.textContent='قراءة الصور غير متاحة في حسابك هنا.';return}
+const imgs=await Promise.all([...files].map(shrink));
+const j=await SM.json('الصور المرفقة تقرير أداء فرع مبيعات بالعربية (قد تكون مقلوبة ٩٠ درجة). استخرج الأرقام كما هي ولا تخمن؛ غير الواضح أو الشرطة اجعله 0. أعد JSON فقط: {"date":"YYYY-MM-DD (خانة الفترة إلى)","tg":المستهدف,"reg":فواتير مسجلة,"pd":عدد أيام الفترة من البداية إلى نهاية الفترة,"dp":الأيام من البداية إلى تاريخ التقرير,"total":إجمالي مبيعات الفرع,"emps":[{"code":كود الموظف,"name":"","s":المبيعات,"inv":عدد الفواتير,"upt":0,"onep":نسبة فاتورة القطعة الواحدة,"a01":0,"b02":0,"var":تنوع الأصناف,"days":أيام البيع,"c0":العطور,"c1":العود,"c3":البخور,"c5":الزيوت,"c6":الهدايا,"c7":النباتي,"c2":الإكسسوارات (القيم بالريال وليست النسب)}]} وتجاهل من ليس له مبيعات.',{images:imgs,modelTier:'complex'});
+review(j)}catch(e){o.textContent=e.code==='not_granted'?'لم يتم السماح بقراءة الصور.':'تعذرت القراءة. صوّر الورقة بشكل مستقيم وإضاءة جيدة وحاول مرة ثانية.'}}
+function review(j){const o=$('rev'),lab=Object.fromEntries(F);lab.upt='UPT';const es=(j.emps||[]).filter(e=>n(e.code)&&n(e.s));if(!es.length){o.textContent='ما قدرت أقرأ بيانات الموظفين من الصورة.';return}
+const sum=es.reduce((a,e)=>a+n(e.s),0),bad=es.filter(e=>Math.abs(CK.reduce((a,q)=>a+n(e['c'+q]),0)-n(e.s))>5).map(e=>esc(e.name));
+o.innerHTML='<div class="idea"><b>راجع الأرقام قبل الحفظ</b><br>'+(n(j.total)&&Math.abs(sum-n(j.total))>5?'⚠️ مجموع الموظفين '+f(sum)+' لا يطابق إجمالي الفرع '+f(n(j.total))+'<br>':'')+(bad.length?'⚠️ مجموع الأقسام لا يطابق المبيعات عند: '+bad.join('، '):'')+'</div><div class="g"><label>تاريخ التقرير<input type="date" id="vd" value="'+esc(j.date)+'"></label><label>هدف الفترة<input id="vt" value="'+n(j.tg)+'"></label></div>'+es.map((e,i)=>'<div class="box"><b>'+esc(e.name)+' ('+n(e.code)+')</b><div class="g">'+KEYS.map(q=>'<label>'+lab[q]+'<input data-i="'+i+'" data-q="'+q+'" value="'+n(e[q])+'"></label>').join('')+'</div></div>').join('')+'<button id="ok">اعتمد واحفظ</button><p id="vm"></p>';
+$('ok').onclick=()=>{const d=$('vd').value;if(!d){$('vm').textContent='حدد تاريخ التقرير.';return}const k=d.slice(0,7),m=month(k),last=Object.keys(m.log||{}).sort().pop();if(last&&d<last){$('vm').textContent='هذا التقرير أقدم من آخر تقرير محفوظ ('+last+')، ما حفظته.';return}
+o.querySelectorAll('[data-q]').forEach(x=>es[x.dataset.i][x.dataset.q]=n(x.value));
+es.forEach(e=>{const c=String(n(e.code)),old=m.r[c]||{},r={...old,d,prev:old.d===d?old.prev:old.s};KEYS.forEach(q=>r[q]=e[q]);r.pc=Math.round(e.upt*e.inv);delete r.upt;rec(k,c,d,r.s,old.s);m.r[c]=r;D.e[c]=D.e[c]||esc(e.name)});
+m.tg=n($('vt').value)||m.tg;['reg','pd','dp'].forEach(q=>{if(n(j[q]))m[q]=n(j[q])});(m.log=m.log||{})[d]=total(k).s;save();$('mo').value=k;all();o.textContent='تم حفظ تقرير '+d}}
+$('snap').onclick=()=>$('file').click();$('file').onchange=e=>{if(e.target.files.length)read(e.target.files);e.target.value=''};$('rd').value=new Date().toLocaleDateString('en-CA');
+function photo(c){const v=D.ph?.[c]||'';return/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v)?v:''}
 function stats(r){const s=n(r.s),i=n(r.inv),p=P(r);return[['المبيعات',f(s)+' ريال'],['متوسط الفاتورة',i?f(s/i,1):'—'],['UPT',i?f(p/i,2):'—'],['فواتير القطعة الواحدة',pct(O(r),i)],['محقق أصناف A01-B02',AB(r)?f(AB(r),1)+'% '+lvl(AB(r)):'—'],...C.map((c,x)=>[c,f(n(r['c'+CK[x]]))+' ('+pct(n(r['c'+CK[x]]),s)+')'])]}
 function rating(r,k){const t=total(k),a=Object.values(D.m[k].r).filter(x=>n(x.s)),s=n(r.s),i=n(r.inv);if(!s||!i)return'—';const u=P(r)/i;
 let p=(u>=2.8?2:u>=2?1:0)+(s>=t.s/a.length?1:0)+(t.inv&&s/i>=t.s/t.inv?1:0);return['ضعيف','متوسط','متوسط','جيد','ممتاز'][p]}
@@ -60,11 +81,11 @@ function coach(r){const s=n(r.s),p=P(r),one=Math.round(O(r));if(!s||!p||!one)ret
 return`لو أضاف قطعة ثانية لربع فواتير القطعة الواحدة فقط (${f(Math.round(one/4))} فاتورة)، يزيد دخله تقريباً <b>${f(Math.round(one/4)*s/p)} ريال</b> في الشهر، بدون أي عميل جديد.`}
 function emp(){const c=$('q').value.trim(),k=$('mo').value,box=$('emp');if(!c){box.innerHTML='';return}if(!D.e[c]){box.innerHTML='<p>ما فيه موظف بهذا الرقم. أضفه من الأسفل.</p>';return}
 const r=month(k).r[c]||{};
-box.innerHTML=`<h2>${D.e[c].replace(/</g,'&lt;')}</h2><div class="g">${F.map(([x,l])=>`<label>${l}<input data-k="${x}" inputmode="decimal" value="${String(r[x]||'').replace(/"/g,'')}"></label>`).join('')}</div><div id="res"></div><button id="eimg">صورة أداء الموظف</button><div id="eout"></div>`;
-box.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>{const e=month(k).r[c]=month(k).r[c]||{},day=new Date().toLocaleDateString('en-CA');if(i.dataset.k==='s'&&e.d!==day){e.prev=e.s;e.d=day}e[i.dataset.k]=i.value;(month(k).log=month(k).log||{})[day]=total(k).s;save();res();branch()});
-$('eimg').onclick=()=>card(c,k);
+box.innerHTML=`<h2>${D.e[c].replace(/</g,'&lt;')}</h2><div class="g">${F.map(([x,l])=>`<label>${l}<input data-k="${x}" inputmode="decimal" value="${String(r[x]||'').replace(/"/g,'')}"></label>`).join('')}</div><div id="res"></div><label>صورة الموظف (تظهر في بطاقته)<input type="file" id="ph" accept="image/*"></label>${photo(c)?'<img alt="" style="width:90px" src="'+photo(c)+'"><button id="phx">حذف الصورة</button>':''}<button id="eimg">صورة أداء الموظف</button><div id="eout"></div>`;
+box.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>{const e=month(k).r[c]=month(k).r[c]||{},day=$('rd').value;if(i.dataset.k==='s'&&e.d!==day){e.prev=e.s;e.d=day}e[i.dataset.k]=i.value;(month(k).log=month(k).log||{})[day]=total(k).s;if(i.dataset.k==='s')rec(k,c,day,e.s,e.prev);save();res();branch()});
+$('eimg').onclick=()=>card(c,k);if($('phx'))$('phx').onclick=()=>{delete D.ph[c];save();emp()};$('ph').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const b=await createImageBitmap(file),m=Math.min(b.width,b.height),cv=document.createElement('canvas');cv.width=cv.height=240;cv.getContext('2d').drawImage(b,(b.width-m)/2,(b.height-m)/2,m,m,0,0,240,240);(D.ph=D.ph||{})[c]=cv.toDataURL('image/jpeg',.8);save();emp()}catch(x){$('eout').textContent='تعذر فتح الصورة، جرب صورة ثانية.'}};
 function list(){const r=month(k).r[c]||{},o=(D.m[prev(k)]||{r:{}}).r[c];return[['التقييم العام',rating(r,k)],['من هدف الفرع',pct(n(r.s),n(month(k).tg))],...stats(r),['أقسامك القوية',bal(r,k).strong||'—'],['أقسام تحتاج رفع',bal(r,k).weak||(bal(r,k).has?'كلها قوية':'—')],['تنوع الأصناف',r.var||'—'],['أيام البيع',r.days||'—'],['مقارنة بالعام الماضي',o&&n(o.s)?pct(n(r.s)-n(o.s),n(o.s)):'—']]}
-function res(){$('res').innerHTML=`<div class="box">${rows(list())}</div>${low(c,k)}${warn(c,k)}<div class="idea"><b>مدرب الريالات الضائعة</b><br>${coach(month(k).r[c]||{})}</div>`}res()}
+function res(){$('res').innerHTML=`<div class="box">${rows(list())}</div>${hist(c,k)}${low(c,k)}${warn(c,k)}<div class="idea"><b>مدرب الريالات الضائعة</b><br>${coach(month(k).r[c]||{})}</div>`}res()}
 function blist(){const k=$('mo').value,m=month(k),t=total(k),old=n(m.ly)||total(prev(k)).s;return[['من الهدف',pct(t.s,n(m.tg))],['المتبقي',f(Math.max(0,n(m.tg)-t.s))+' ريال'],['العام الماضي',old?f(old):'—'],['النمو',old&&t.s?pct(t.s-old,old):'—'],['العملاء المسجلين',pct(n(m.reg),t.inv)],...stats(t)]}
 function extra(){const k=$('mo').value,m=month(k),t=total(k),tg=n(m.tg),days=n(m.pd)||new Date(+k.slice(0,4),+k.slice(5),0).getDate(),dp=Math.min(days,n(m.dp)),left=days-dp,rest=Math.max(0,tg-t.s),exp=dp?t.s/dp*days:0;
 $('pace').innerHTML=rows([['المطلوب يومياً',left?f(rest/left)+' ريال':'—'],['المتوقع نهاية الشهر',exp?f(exp)+' ('+pct(exp,tg)+')':'—'],['نسبة تحويل الزوار',pct(t.inv,n(m.vis))]]);
@@ -78,7 +99,7 @@ $('cm').onclick=()=>{const c=$('q').value.trim(),k=$('mo').value,r=month(k).r[c]
 t.value='يعطيك العافية '+D.e[c]+'\nمبيعاتك: '+f(n(r.s))+' ريال\nمتوسط فاتورتك: '+f(n(r.s)/n(r.inv),1)+'\nUPT: '+f(P(r)/n(r.inv),2)+''+(bal(r,k).weak?'\nارفع أقسام: '+bal(r,k).weak:'\nأقسامك كلها قوية، كفو')+'\nتحدي الأسبوع: اعرض على كل عميل قطعة ثانية تكمل اختياره. واثق فيك.';t.select();navigator.clipboard?.writeText(t.value).catch(()=>{})};
 function branch(){extra();const k=$('mo').value,m=month(k);const top=Object.entries(m.r).filter(([,r])=>n(r.s)).sort((a,b)=>n(b[1].s)-n(a[1].s));
 $('br').innerHTML=rows(blist())+(top.length?'<h2>ترتيب الموظفين</h2>'+rows(top.map(([c,r],i)=>[(i+1)+'. '+D.e[c].replace(/</g,'&lt;'),f(n(r.s))])):'')}
-let DL=null;window.claude?.use('downloads').then(d=>DL=d).catch(()=>{});
+let DL=null;window.claude?.use?.('downloads').then(d=>DL=d).catch(()=>{});
 async function card(c,k){const r=month(k).r[c],o=$('eout');if(!r||!n(r.s)||!n(r.inv)){o.textContent='أدخل مبيعات الموظف وعدد فواتيره أولاً.';return}
 try{await document.fonts.load('700 40px Alexandria','أ');await document.fonts.load('400 30px Alexandria','أ')}catch(e){}
 const t=total(k),s=n(r.s),i=n(r.inv),u=P(r)/i,av=s/i,one=O(r)/i*100,ab=AB(r),gold='#d9b25f',ivory='#f6f0e2',soft='#a9c2b4';
@@ -88,7 +109,9 @@ const tx=(v,a,b,size,col,al='center',w=400)=>{x.font=w+' '+size+'px Alexandria,T
 const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#14463a');g.addColorStop(1,'#07190f');x.fillStyle=g;x.fillRect(0,0,1080,1920);
 x.strokeStyle=gold;x.lineWidth=3;x.strokeRect(28,28,1024,1864);x.lineWidth=1;x.strokeRect(42,42,996,1836);
 tx('الماجد للعود',540,130,52,gold,'center',700);tx('بطاقة أداء '+k,540,185,28,soft);
-tx(D.e[c],540,290,58,ivory,'center',700);tx('الرقم الوظيفي '+c,540,345,28,soft);
+let im=null;if(photo(c)){im=new Image();im.src=photo(c);try{await im.decode()}catch(e){im=null}}
+if(im){x.save();x.beginPath();x.arc(190,295,100,0,7);x.clip();x.drawImage(im,90,195,200,200);x.restore();x.strokeStyle=gold;x.lineWidth=5;x.beginPath();x.arc(190,295,100,0,7);x.stroke()}
+const nx=im?660:540;tx(D.e[c],nx,290,im?50:58,ivory,'center',700);tx('الرقم الوظيفي '+c,nx,345,28,soft);
 tx(f(s),540,480,120,gold,'center',700);tx('ريال مبيعاتك',540,535,30,soft);
 const rank=1+Object.values(month(k).r).filter(v=>n(v.s)>s).length,y=(D.m[prev(k)]||{r:{}}).r[c],ys=y?n(y.s):0,B=bal(r,k);
 tx(['🏆 البطل الأول','🥈 البطل الثاني','🥉 البطل الثالث'][rank-1]||'🚀 بطل قادم بقوة',540,605,38,ivory,'center',700);
@@ -122,7 +145,7 @@ $('bimg').onclick=()=>pic('bout','أداء الفرع',blist(),$('mo').value);
 $('add').onclick=()=>{const c=String(n($('nc').value)||''),v=$('nn').value.trim();if(!c||!v){$('msg').textContent='اكتب الاسم والرقم الوظيفي.';return}D.e[c]=v;save();$('q').value=c;all()};
 $('ex').onclick=()=>{$('bk').value=JSON.stringify(D);$('bk').select();navigator.clipboard?.writeText($('bk').value).then(()=>$('msg').textContent='تم النسخ. احفظها في الواتساب.').catch(()=>$('msg').textContent='انسخ النص من المربع.')};
 $('im').onclick=()=>{try{const d=JSON.parse($('bk').value);if(!d.e||!d.m)throw 0;D=d;save();all();$('msg').textContent='تم الاسترجاع.'}catch(x){$('msg').textContent='النسخة غير صحيحة.'}};
-$('mo').value=new Date().toLocaleDateString('en-CA').slice(0,7);
+$('mo').value=new Date().toLocaleDateString('en-CA').slice(0,7);if(!window.claude)$('snap').hidden=true;
 Object.values(D.m).forEach(m=>Object.values(m.r).forEach(r=>{if(n(r.upt)){if(!n(r.pc))r.pc=Math.round(n(r.upt)*n(r.inv));delete r.upt}}));save();
 all();boot=true;sync();
-</script></body></html>
+</script><script>navigator.serviceWorker?.register('sw.js')</script></body></html>
