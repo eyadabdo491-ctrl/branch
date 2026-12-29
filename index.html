@@ -1,0 +1,128 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>لوحة مدير الفرع 2027</title>
+<meta name="claude:search" content="لوحة عربية لمتابعة مبيعات موظفي فرع شهرياً: متوسط الفاتورة وUPT وفواتير القطعة الواحدة وحصص الأقسام، مع بحث بالرقم الوظيفي وصورة أداء.">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f4;--c:#fff;--t:#17261f;--m:#5d6e65;--a:#1f5c45;--g:#a87a24;--l:#d8e0dc;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1a15;--c:#182720;--t:#e9f0ec;--m:#9db0a6;--a:#6fc7a0;--g:#e0b458;--l:#2c4036;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1a15;--c:#182720;--t:#e9f0ec;--m:#9db0a6;--a:#6fc7a0;--g:#e0b458;--l:#2c4036;color-scheme:dark}
+*{box-sizing:border-box;font-family:Alexandria,Tahoma,sans-serif}body{margin:0;background:var(--bg);color:var(--t);font-size:14px}
+main{max-width:560px;margin:auto;padding:14px}h1{font-size:20px;color:var(--a)}h2{font-size:15px;margin:22px 0 8px}
+input,select,button,textarea{width:100%;padding:10px;border:1px solid var(--l);border-radius:8px;background:var(--c);color:var(--t);font-size:14px}
+button{background:var(--a);color:var(--bg);font-weight:700;border:0;margin-top:8px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}label{font-size:12px;color:var(--m)}
+.box{background:var(--c);border-radius:12px;padding:12px;margin-top:10px}.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--l)}
+.idea{border:2px solid var(--g);border-radius:12px;padding:12px;margin-top:10px;line-height:1.9}.idea b{color:var(--g)}img{max-width:100%;border-radius:12px;margin-top:8px}
+</style></head><body><main>
+<h1>لوحة مدير الفرع 2027</h1><div id="cl" style="font-size:12px;color:var(--m);margin-bottom:8px">جاري الاتصال بالسحابة…</div>
+<div class="g"><label>الشهر<input type="month" id="mo" value="2027-01"></label><label>ابحث بالرقم الوظيفي<input id="q" inputmode="numeric" list="codes"></label></div><datalist id="codes"></datalist>
+<div id="emp"></div>
+<h2>الفرع</h2>
+<div class="g"><label>هدف الشهر (ريال)<input id="tg" inputmode="decimal"></label><label>مبيعات نفس الشهر من السنة الماضية<input id="ly" inputmode="decimal"></label></div>
+<div id="br" class="box"></div><div class="g"><label>زوار الفرع هذا الشهر<input id="vis" inputmode="numeric"></label><label>الأيام اللي مضت من الشهر<input id="dp" inputmode="numeric"></label></div><div class="g"><label>عدد أيام الفترة<input id="pd" inputmode="numeric"></label><label>الفواتير المسجلة للعملاء<input id="reg" inputmode="numeric"></label></div><div id="pace" class="box"></div><div class="idea"><b>محاكي الهدف</b><br>لو ارتفع UPT الفرع بمقدار <b id="sv">0.2</b><input type="range" id="sim" min="0" max="1" step="0.1" value="0.2"><div id="so"></div></div><div id="hero" class="box"></div><button id="cm">رسالة تحفيز للموظف اللي بحثت عنه</button><textarea id="ct" rows="6" hidden></textarea><button id="bimg">صورة أداء الفرع</button><div id="bout"></div><button id="yr">الكشف السنوي للسنة المختارة</button><div id="yout"></div>
+<h2>إضافة موظف</h2><div class="g"><input id="nn" placeholder="الاسم"><input id="nc" placeholder="الرقم الوظيفي" inputmode="numeric"></div><button id="add">أضف الموظف</button>
+<h2>نسخة احتياطية</h2><textarea id="bk" rows="2" placeholder="الصق النسخة هنا للاسترجاع"></textarea><div class="g"><button id="ex">انسخ بياناتي</button><button id="im">استرجع</button></div><p id="msg"></p>
+</main><script>
+const $=i=>document.getElementById(i),CK=[0,1,3,5,6,7,2],C=['العطور','العود','البخور','الزيوت','الهدايا','النباتي','الإكسسوارات'],P=r=>n(r.upt)?n(r.upt)*n(r.inv):n(r.pc),O=r=>n(r.onep)?n(r.onep)*n(r.inv)/100:n(r.one);
+const F=[['s','المبيعات'],['inv','عدد الفواتير'],['pc','عدد القطع'],['onep','فاتورة القطعة الواحدة %'],['a01','مبيعات A01'],['b02','مبيعات B02'],['var','تنوع الأصناف'],['days','أيام البيع'],...C.map((c,i)=>['c'+CK[i],'مبيعات '+c])];
+let D={e:{},m:{}};
+try{D=JSON.parse(localStorage.getItem('bm27'))||D}catch(x){}
+let REF=null,boot=false,TM,HAD=false;try{HAD=!!localStorage.getItem('bm27')}catch(x){}
+const cl=v=>$('cl').textContent=v;
+function push(){if(!REF)return;clearTimeout(TM);cl('جاري الحفظ…');TM=setTimeout(async()=>{try{await REF.set({json:JSON.stringify(D),at:D.at||1});cl('☁️ محفوظ في السحابة')}catch(e){cl('تعذر الحفظ السحابي. انسخ بياناتك احتياطياً.')}},1500)}
+async function sync(){try{const db=await window.claude?.use('db'),user=await window.claude?.use('user');if(!db||!user){cl('الحفظ السحابي غير متاح هنا، الحفظ على هذا الجهاز فقط.');return}
+const ref=db.doc('data/users/'+await user.id()+'/bm'),snap=await ref.get();
+if(snap.exists){const c=snap.data();REF=ref;if(!D.at||c.at>D.at){try{localStorage.setItem('bm27old',JSON.stringify(D))}catch(x){}D=JSON.parse(c.json);try{localStorage.setItem('bm27',c.json)}catch(x){}all();cl('☁️ تم جلب بياناتك من السحابة')}else if(D.at>c.at)push();else cl('☁️ محفوظ في السحابة')}
+else if(!snap.metadata?.fromCache){REF=ref;if(HAD||D.at)push();else cl('☁️ الحفظ السحابي جاهز')}
+else cl('تعذر الاتصال بالسحابة، أعد فتح الصفحة.')}catch(e){cl('تعذر الاتصال بالسحابة، الحفظ على الجهاز فقط.')}}
+const save=()=>{if(boot){D.at=Date.now();push()}try{localStorage.setItem('bm27',JSON.stringify(D))}catch(x){$('msg').textContent='تعذر الحفظ على هذا الجهاز، انسخ بياناتك.'}};
+const n=v=>parseFloat(String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,٬]/g,''))||0;
+const f=(v,d=0)=>v.toLocaleString('en',{maximumFractionDigits:d}),pct=(a,b)=>b?f(a/b*100,1)+'%':'—';
+const month=k=>D.m[k]=D.m[k]||{tg:'',ly:'',r:{}};
+function total(k){const t={};F.forEach(([x])=>t[x]=Object.values((D.m[k]||{r:{}}).r).reduce((a,r)=>a+n(r[x]),0));const a=Object.values((D.m[k]||{r:{}}).r);t.pc=a.reduce((x,r)=>x+P(r),0);t.one=a.reduce((x,r)=>x+O(r),0);t.upt=t.onep=0;return t}
+const prev=k=>(+k.slice(0,4)-1)+k.slice(4);
+const rows=a=>a.map(([x,y])=>`<div class="row"><span>${x}</span><b>${y}</b></div>`).join('');
+function AB(r){const s=n(r.s);return s?(n(r.a01)+n(r.b02))/s/.739*100:0}
+const lvl=v=>v>=95?'(بطل)':'(ضعيف)';
+function bal(r,k){const t=total(k),s=n(r.s),a=CK.filter(()=>s).map(q=>[C[CK.indexOf(q)],t['c'+q]?(n(r['c'+q])/s)/(t['c'+q]/t.s):0]).sort((x,y)=>x[1]-y[1]),names=v=>v.map(x=>x[0]).join('، ');
+return{has:a.length,zero:names(a.filter(x=>!x[1])),low:names(a.filter(x=>x[1]&&x[1]<.8)),weak:names(a.filter(x=>x[1]<.8)),strong:names(a.filter(x=>x[1]>=1.1).reverse().slice(0,2))}}
+function gap(c,k){const R=month(k).r,me=R[c];if(!me||!n(me.s))return null;const a=Object.entries(R).filter(([,v])=>n(v.s)>n(me.s)).sort((x,y)=>n(x[1].s)-n(y[1].s))[0];if(!a)return{top:1};
+const d=CK.map((q,j)=>[C[j],n(a[1]['c'+q])-n(me['c'+q])]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]).slice(0,3);
+return{first:d[0]?.[0],name:D.e[a[0]].replace(/</g,'&lt;'),diff:n(a[1].s)-n(me.s),days:n(a[1].days),mine:n(me.days),text:d.map(x=>x[0]+' '+f(x[1])).join('، ')}}
+function warn(c,k){const g=gap(c,k),r=month(k).r[c];if(!g)return'';const inc=r.d&&n(r.prev)?'<br>الزيادة عن الإدخال السابق: <b>'+f(n(r.s)-n(r.prev))+' ريال</b>':'';
+return'<div class="idea"><b>'+(g.top?'أنت المتصدر':'تنبيه: الحق اللي فوقك')+'</b><br>'+(g.top?'حافظ على القمة.':g.name+' متقدم بـ'+f(g.diff)+' ريال.'+(g.text?'<br>الفرق في الأقسام (ريال): '+g.text:'')+(g.days&&g.mine&&g.days!==g.mine?'<br>أيام البيع: '+g.mine+' مقابل '+g.days:''))+inc+'</div>'}
+function low(c,k){const r=month(k).r[c]||{},t=total(k),i=n(r.inv),a=[];if(!i||!t.inv)return'';const av=n(r.s)/i,bv=t.s/t.inv,u=P(r)/i,bu=t.pc/t.inv;
+if(av<bv)a.push('متوسط الفاتورة '+f(av,1)+' أقل من الفرع '+f(bv,1));if(u&&u<bu)a.push('UPT '+f(u,2)+' أقل من الفرع '+f(bu,2));
+return a.length?'<div class="idea" style="border-color:#c0392b"><b>⚠️ يحتاج متابعة</b><br>'+a.join('<br>')+'</div>':''}
+function stats(r){const s=n(r.s),i=n(r.inv),p=P(r);return[['المبيعات',f(s)+' ريال'],['متوسط الفاتورة',i?f(s/i,1):'—'],['UPT',i?f(p/i,2):'—'],['فواتير القطعة الواحدة',pct(O(r),i)],['محقق أصناف A01-B02',AB(r)?f(AB(r),1)+'% '+lvl(AB(r)):'—'],...C.map((c,x)=>[c,f(n(r['c'+CK[x]]))+' ('+pct(n(r['c'+CK[x]]),s)+')'])]}
+function rating(r,k){const t=total(k),a=Object.values(D.m[k].r).filter(x=>n(x.s)),s=n(r.s),i=n(r.inv);if(!s||!i)return'—';const u=P(r)/i;
+let p=(u>=2.8?2:u>=2?1:0)+(s>=t.s/a.length?1:0)+(t.inv&&s/i>=t.s/t.inv?1:0);return['ضعيف','متوسط','متوسط','جيد','ممتاز'][p]}
+function coach(r){const s=n(r.s),p=P(r),one=Math.round(O(r));if(!s||!p||!one)return'أدخل المبيعات والقطع وفواتير القطعة الواحدة ليظهر لك الرقم.';
+return`لو أضاف قطعة ثانية لربع فواتير القطعة الواحدة فقط (${f(Math.round(one/4))} فاتورة)، يزيد دخله تقريباً <b>${f(Math.round(one/4)*s/p)} ريال</b> في الشهر، بدون أي عميل جديد.`}
+function emp(){const c=$('q').value.trim(),k=$('mo').value,box=$('emp');if(!c){box.innerHTML='';return}if(!D.e[c]){box.innerHTML='<p>ما فيه موظف بهذا الرقم. أضفه من الأسفل.</p>';return}
+const r=month(k).r[c]||{};
+box.innerHTML=`<h2>${D.e[c].replace(/</g,'&lt;')}</h2><div class="g">${F.map(([x,l])=>`<label>${l}<input data-k="${x}" inputmode="decimal" value="${String(r[x]||'').replace(/"/g,'')}"></label>`).join('')}</div><div id="res"></div><button id="eimg">صورة أداء الموظف</button><div id="eout"></div>`;
+box.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>{const e=month(k).r[c]=month(k).r[c]||{},day=new Date().toLocaleDateString('en-CA');if(i.dataset.k==='s'&&e.d!==day){e.prev=e.s;e.d=day}e[i.dataset.k]=i.value;(month(k).log=month(k).log||{})[day]=total(k).s;save();res();branch()});
+$('eimg').onclick=()=>card(c,k);
+function list(){const r=month(k).r[c]||{},o=(D.m[prev(k)]||{r:{}}).r[c];return[['التقييم العام',rating(r,k)],['من هدف الفرع',pct(n(r.s),n(month(k).tg))],...stats(r),['أقسامك القوية',bal(r,k).strong||'—'],['أقسام تحتاج رفع',bal(r,k).weak||(bal(r,k).has?'كلها قوية':'—')],['تنوع الأصناف',r.var||'—'],['أيام البيع',r.days||'—'],['مقارنة بالعام الماضي',o&&n(o.s)?pct(n(r.s)-n(o.s),n(o.s)):'—']]}
+function res(){$('res').innerHTML=`<div class="box">${rows(list())}</div>${low(c,k)}${warn(c,k)}<div class="idea"><b>مدرب الريالات الضائعة</b><br>${coach(month(k).r[c]||{})}</div>`}res()}
+function blist(){const k=$('mo').value,m=month(k),t=total(k),old=n(m.ly)||total(prev(k)).s;return[['من الهدف',pct(t.s,n(m.tg))],['المتبقي',f(Math.max(0,n(m.tg)-t.s))+' ريال'],['العام الماضي',old?f(old):'—'],['النمو',old&&t.s?pct(t.s-old,old):'—'],['العملاء المسجلين',pct(n(m.reg),t.inv)],...stats(t)]}
+function extra(){const k=$('mo').value,m=month(k),t=total(k),tg=n(m.tg),days=n(m.pd)||new Date(+k.slice(0,4),+k.slice(5),0).getDate(),dp=Math.min(days,n(m.dp)),left=days-dp,rest=Math.max(0,tg-t.s),exp=dp?t.s/dp*days:0;
+$('pace').innerHTML=rows([['المطلوب يومياً',left?f(rest/left)+' ريال':'—'],['المتوقع نهاية الشهر',exp?f(exp)+' ('+pct(exp,tg)+')':'—'],['نسبة تحويل الزوار',pct(t.inv,n(m.vis))]]);
+const d=+$('sim').value,add=t.pc?t.inv*d*t.s/t.pc:0;$('sv').textContent=d;$('so').innerHTML=add?'يزيد الفرع تقريباً <b>'+f(add)+' ريال</b> ويصير التحقيق <b>'+pct(t.s+add,tg)+'</b>':'أدخل أرقام الموظفين لتشوف النتيجة.';
+const a=Object.entries(m.r).filter(([,r])=>n(r.s)&&n(r.inv)),name=c=>D.e[c].replace(/</g,'&lt;'),best=g=>a.slice().sort((x,y)=>g(y[1])-g(x[1])),upt=r=>P(r)/n(r.inv);
+const h=a.length?[['بطل UPT',upt],['أعلى متوسط فاتورة',r=>n(r.s)/n(r.inv)],...C.slice(0,5).map((c,i)=>['بطل '+c,r=>n(r['c'+CK[i]])])].filter(([,g])=>g(best(g)[0][1])>0).map(([l,g])=>[l,name(best(g)[0][0])]):[];
+if(a.length>1){const s=best(upt);h.push(['ثنائي الأسبوع (يدرّب زميله)',name(s[0][0])+' مع '+name(s[s.length-1][0])])}
+$('hero').innerHTML=h.length?rows(h):'أبطال الشهر يظهرون بعد إدخال المبيعات والفواتير.'}
+$('sim').oninput=extra;
+$('cm').onclick=()=>{const c=$('q').value.trim(),k=$('mo').value,r=month(k).r[c],t=$('ct');t.hidden=false;if(!r||!n(r.s)||!n(r.inv)){t.value='ابحث عن موظف وأدخل مبيعاته وفواتيره أولاً.';return}
+t.value='يعطيك العافية '+D.e[c]+'\nمبيعاتك: '+f(n(r.s))+' ريال\nمتوسط فاتورتك: '+f(n(r.s)/n(r.inv),1)+'\nUPT: '+f(P(r)/n(r.inv),2)+''+(bal(r,k).weak?'\nارفع أقسام: '+bal(r,k).weak:'\nأقسامك كلها قوية، كفو')+'\nتحدي الأسبوع: اعرض على كل عميل قطعة ثانية تكمل اختياره. واثق فيك.';t.select();navigator.clipboard?.writeText(t.value).catch(()=>{})};
+function branch(){extra();const k=$('mo').value,m=month(k);const top=Object.entries(m.r).filter(([,r])=>n(r.s)).sort((a,b)=>n(b[1].s)-n(a[1].s));
+$('br').innerHTML=rows(blist())+(top.length?'<h2>ترتيب الموظفين</h2>'+rows(top.map(([c,r],i)=>[(i+1)+'. '+D.e[c].replace(/</g,'&lt;'),f(n(r.s))])):'')}
+let DL=null;window.claude?.use('downloads').then(d=>DL=d).catch(()=>{});
+async function card(c,k){const r=month(k).r[c],o=$('eout');if(!r||!n(r.s)||!n(r.inv)){o.textContent='أدخل مبيعات الموظف وعدد فواتيره أولاً.';return}
+try{await document.fonts.load('700 40px Alexandria','أ');await document.fonts.load('400 30px Alexandria','أ')}catch(e){}
+const t=total(k),s=n(r.s),i=n(r.inv),u=P(r)/i,av=s/i,one=O(r)/i*100,ab=AB(r),gold='#d9b25f',ivory='#f6f0e2',soft='#a9c2b4';
+const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const x=cv.getContext('2d');x.direction='rtl';
+const box=(a,b,w,h,f)=>{x.fillStyle=f;x.beginPath();x.moveTo(a+28,b);x.arcTo(a+w,b,a+w,b+h,28);x.arcTo(a+w,b+h,a,b+h,28);x.arcTo(a,b+h,a,b,28);x.arcTo(a,b,a+w,b,28);x.fill()};
+const tx=(v,a,b,size,col,al='center',w=400)=>{x.font=w+' '+size+'px Alexandria,Tahoma';x.fillStyle=col;x.textAlign=al;x.fillText(v,a,b,960)};
+const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#14463a');g.addColorStop(1,'#07190f');x.fillStyle=g;x.fillRect(0,0,1080,1920);
+x.strokeStyle=gold;x.lineWidth=3;x.strokeRect(28,28,1024,1864);x.lineWidth=1;x.strokeRect(42,42,996,1836);
+tx('الماجد للعود',540,130,52,gold,'center',700);tx('بطاقة أداء '+k,540,185,28,soft);
+tx(D.e[c],540,290,58,ivory,'center',700);tx('الرقم الوظيفي '+c,540,345,28,soft);
+tx(f(s),540,480,120,gold,'center',700);tx('ريال مبيعاتك',540,535,30,soft);
+const rank=1+Object.values(month(k).r).filter(v=>n(v.s)>s).length,y=(D.m[prev(k)]||{r:{}}).r[c],ys=y?n(y.s):0,B=bal(r,k);
+tx(['🏆 البطل الأول','🥈 البطل الثاني','🥉 البطل الثالث'][rank-1]||'🚀 بطل قادم بقوة',540,605,38,ivory,'center',700);
+[[t.inv&&av<t.s/t.inv?'متوسط الفاتورة: ارفعه':'متوسط الفاتورة',f(av,0)],['UPT',f(u,2)],['عدد الفواتير',f(i)],['فاتورة القطعة الواحدة',f(one,1)+'%'],['من هدف الفرع',pct(s,n(month(k).tg))],['A01-B02 '+lvl(ab),f(ab,1)+'%']].forEach(([l,v],j)=>{const a=j%2?80:550,b=650+Math.floor(j/2)*170;box(a,b,450,150,'rgba(255,255,255,.07)');tx(v,a+225,b+75,52,ivory,'center',700);tx(l,a+225,b+122,26,soft)});
+CK.map((q,j)=>[C[j],n(r['c'+q])]).filter(v=>v[1]).sort((a,b)=>b[1]-a[1]).slice(0,4).forEach(([l,v],j)=>{const y=1210+j*72;tx(l,1000,y,28,ivory,'right');tx(f(v/s*100,0)+'%',80,y,28,gold,'left',700);box(190,y-24,600,28,'rgba(255,255,255,.08)');const w=Math.max(56,600*v/s);box(790-w,y-24,w,28,gold)});
+const bu=t.inv?t.pc/t.inv:0,ba=t.inv?t.s/t.inv:0;
+const good=u>=bu?'تميزت في عدد القطع بالفاتورة':av>=ba?'متوسط فاتورتك أعلى من متوسط الفرع':'حضورك ومبيعاتك إضافة حقيقية للفريق';
+const goal=ab<95?'هدفك القادم: ارفع محقق A01-B02 إلى 95%.':one>30?'هدفك القادم: اعرض قطعة ثانية على كل عميل.':'هدفك القادم: حافظ على مستواك وساعد زميلك.';
+box(80,1460,920,360,ivory);const first=D.e[c].split(' ')[0];
+[['يعطيك العافية يا '+first,40,700],[B.strong?'مبدع في: '+B.strong+'، كفو!':good+'.',32,400],...(()=>{const all=[B.zero,B.low].filter(Boolean).join('، ').split('، ').filter(Boolean),main=gap(c,k)?.first||all[0],rest=all.filter(v=>v!==main);return[[main?'🎯 تحديك هذا الأسبوع: '+main:'🎯 تحديك: حافظ على القمة',38,700],[rest.length?'وبعدها ارفع: '+rest.join('، '):'أقسامك الباقية قوية، كفو!',26,400]]})(),[!ys?goal:s>=ys?'تفوقت على العام الماضي بنسبة '+pct(s-ys,ys):'باقي '+f(ys-s)+' ريال وتتجاوز رقمك العام الماضي.',30,400],['نثق فيك، والقمة تليق بك.',34,700]].forEach(([v,z,w],j)=>tx(v,540,1515+j*55,z,'#14463a','center',w));
+tx('مع تحيات مدير الفرع',540,1855,26,soft);
+const url=cv.toDataURL('image/png');o.innerHTML='<button id="sh">مشاركة البطاقة</button><p id="sm">أو اضغط مطولاً على الصورة للمشاركة.</p><img alt="بطاقة أداء الموظف" src="'+url+'">';
+const blob=await new Promise(z=>cv.toBlob(z,'image/png')),name='card-'+c+'-'+k+'.png';
+$('sh').onclick=async()=>{const file=new File([blob],name,{type:'image/png'});try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name==='AbortError')return}
+try{if(DL){await DL.save({filename:name,data:blob});$('sm').textContent='احفظ الصورة ثم أرسلها من الواتساب.';return}}catch(e){}
+$('sm').textContent='اضغط مطولاً على الصورة ثم اختر مشاركة أو حفظ.'}}
+$('yr').onclick=()=>{const y=$('mo').value.slice(0,4),ks=Object.keys(D.m).filter(k=>k.startsWith(y)&&total(k).s).sort(),a=[];let now=0,cur=0,old=0;const emp={};
+ks.forEach(k=>{const s=total(k).s,p=total(prev(k)).s||n(D.m[k].ly);now+=s;if(p){cur+=s;old+=p}a.push([k,f(s)]);Object.entries(D.m[k].r).forEach(([c,r])=>emp[c]=(emp[c]||0)+n(r.s))});
+if(!ks.length){$('yout').textContent='لا توجد بيانات لهذه السنة.';return}
+a.push(['إجمالي السنة',f(now)],['النمو عن نفس الأشهر',old?pct(cur-old,old):'—']);
+Object.entries(emp).filter(e=>e[1]).sort((x,z)=>z[1]-x[1]).forEach(([c,v])=>a.push([D.e[c],f(v)]));
+const L=Object.entries((D.m[$('mo').value]||{}).log||{}).sort();L.slice(1).forEach(([d,v],i)=>a.push(['من '+L[i][0]+' إلى '+d,f(v-L[i][1])]));
+pic('yout','الكشف السنوي',a,y)};
+function pic(out,title,a,k){const c=document.createElement('canvas'),x=c.getContext('2d');c.width=800;c.height=210+a.length*62;x.direction='rtl';x.textAlign='right';x.fillStyle='#fff';x.fillRect(0,0,800,c.height);x.fillStyle='#1f5c45';x.fillRect(0,0,800,150);x.fillStyle='#fff';x.font='bold 36px Alexandria,Tahoma';x.fillText(title,760,65);x.font='24px Alexandria,Tahoma';x.fillText('الماجد للعود، '+k,760,115);
+a.forEach(([l,v],i)=>{const y=205+i*62;x.textAlign='right';x.fillStyle='#5d6e65';x.fillText(l,760,y);x.textAlign='left';x.fillStyle='#17261f';x.fillText(v,40,y)});
+$(out).innerHTML=`<img alt="${title.replace(/["<]/g,'')}" src="${c.toDataURL()}"><p>اضغط مطولاً على الصورة لحفظها أو مشاركتها.</p>`}
+function all(){const m=month($('mo').value);$('tg').value=m.tg;$('ly').value=m.ly;$('vis').value=m.vis||'';$('dp').value=m.dp||'';$('pd').value=m.pd||'';$('reg').value=m.reg||'';$('ct').hidden=true;$('codes').innerHTML=Object.keys(D.e).map(c=>`<option value="${+c}">`).join('');$('bout').innerHTML='';emp();branch()}
+$('mo').onchange=all;$('q').oninput=emp;
+['tg','ly','vis','dp','pd','reg'].forEach(i=>$(i).oninput=()=>{month($('mo').value)[i]=$(i).value;save();emp();branch()});
+$('bimg').onclick=()=>pic('bout','أداء الفرع',blist(),$('mo').value);
+$('add').onclick=()=>{const c=String(n($('nc').value)||''),v=$('nn').value.trim();if(!c||!v){$('msg').textContent='اكتب الاسم والرقم الوظيفي.';return}D.e[c]=v;save();$('q').value=c;all()};
+$('ex').onclick=()=>{$('bk').value=JSON.stringify(D);$('bk').select();navigator.clipboard?.writeText($('bk').value).then(()=>$('msg').textContent='تم النسخ. احفظها في الواتساب.').catch(()=>$('msg').textContent='انسخ النص من المربع.')};
+$('im').onclick=()=>{try{const d=JSON.parse($('bk').value);if(!d.e||!d.m)throw 0;D=d;save();all();$('msg').textContent='تم الاسترجاع.'}catch(x){$('msg').textContent='النسخة غير صحيحة.'}};
+$('mo').value=new Date().toLocaleDateString('en-CA').slice(0,7);
+Object.values(D.m).forEach(m=>Object.values(m.r).forEach(r=>{if(n(r.upt)){if(!n(r.pc))r.pc=Math.round(n(r.upt)*n(r.inv));delete r.upt}}));save();
+all();boot=true;sync();
+</script></body></html>
