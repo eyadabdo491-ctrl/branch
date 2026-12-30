@@ -52,6 +52,7 @@ return{first:d[0]?.[0],name:D.e[a[0]].replace(/</g,'&lt;'),diff:n(a[1].s)-n(me.s
 function warn(c,k){const g=gap(c,k),r=month(k).r[c];if(!g)return'';const inc=r.d&&n(r.prev)?'<br>الزيادة عن الإدخال السابق: <b>'+f(n(r.s)-n(r.prev))+' ريال</b>':'';
 return'<div class="idea"><b>'+(g.top?'أنت المتصدر':'تنبيه: الحق اللي فوقك')+'</b><br>'+(g.top?'حافظ على القمة.':g.name+' متقدم بـ'+f(g.diff)+' ريال.'+(g.text?'<br>الفرق في الأقسام (ريال): '+g.text:'')+(g.days&&g.mine&&g.days!==g.mine?'<br>أيام البيع: '+g.mine+' مقابل '+g.days:''))+inc+'</div>'}
 function low(c,k){const r=month(k).r[c]||{},t=total(k),i=n(r.inv),a=[];if(!i||!t.inv)return'';const av=n(r.s)/i,bv=t.s/t.inv,u=P(r)/i,bu=t.pc/t.inv;
+const op=O(r)/i*100;if(op>=40)a.push('فاتورة القطعة الواحدة '+f(op,1)+'% والمطلوب تحت 40%');
 if(av<bv)a.push('متوسط الفاتورة '+f(av,1)+' أقل من الفرع '+f(bv,1));if(u&&u<bu)a.push('UPT '+f(u,2)+' أقل من الفرع '+f(bu,2));
 return a.length?'<div class="idea" style="border-color:#c0392b"><b>⚠️ يحتاج متابعة</b><br>'+a.join('<br>')+'</div>':''}
 function rec(k,c,d,v,old){const m=month(k),h=(m.h=m.h||{}),x=h[c]=h[c]||{},first=Object.keys(m.log||{}).sort()[0];if(!Object.keys(x).length&&n(old)&&first&&first<d)x[first]=n(old);x[d]=n(v)}
@@ -74,11 +75,12 @@ es.forEach(e=>{const c=String(n(e.code)),old=m.r[c]||{},r={...old,d,prev:old.d==
 m.tg=n($('vt').value)||m.tg;['reg','pd','dp'].forEach(q=>{if(n(j[q]))m[q]=n(j[q])});(m.log=m.log||{})[d]=total(k).s;save();$('mo').value=k;all();o.textContent='تم حفظ تقرير '+d}}
 $('snap').onclick=()=>$('file').click();$('file').onchange=e=>{if(e.target.files.length)read(e.target.files);e.target.value=''};$('rd').value=new Date().toLocaleDateString('en-CA');
 function photo(c){const v=D.ph?.[c]||'';return/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v)?v:''}
+function need(r){const i=n(r.inv),one=Math.round(O(r)),x=Math.max(0,Math.floor(one-i*.4+1e-9)+1),pc=P(r);return{x,amt:pc?x*n(r.s)/pc:0,rate:i?(one-x)/i*100:0,now:n(r.onep)||(i?one/i*100:0)}}
 function stats(r){const s=n(r.s),i=n(r.inv),p=P(r);return[['المبيعات',f(s)+' ريال'],['متوسط الفاتورة',i?f(s/i,1):'—'],['UPT',i?f(p/i,2):'—'],['فواتير القطعة الواحدة',pct(O(r),i)],['محقق أصناف A01-B02',AB(r)?f(AB(r),1)+'% '+lvl(AB(r)):'—'],...C.map((c,x)=>[c,f(n(r['c'+CK[x]]))+' ('+pct(n(r['c'+CK[x]]),s)+')'])]}
 function rating(r,k){const t=total(k),a=Object.values(D.m[k].r).filter(x=>n(x.s)),s=n(r.s),i=n(r.inv);if(!s||!i)return'—';const u=P(r)/i;
 let p=(u>=2.8?2:u>=2?1:0)+(s>=t.s/a.length?1:0)+(t.inv&&s/i>=t.s/t.inv?1:0);return['ضعيف','متوسط','متوسط','جيد','ممتاز'][p]}
-function coach(r){const s=n(r.s),p=P(r),one=Math.round(O(r));if(!s||!p||!one)return'أدخل المبيعات والقطع وفواتير القطعة الواحدة ليظهر لك الرقم.';
-return`لو أضاف قطعة ثانية لربع فواتير القطعة الواحدة فقط (${f(Math.round(one/4))} فاتورة)، يزيد دخله تقريباً <b>${f(Math.round(one/4)*s/p)} ريال</b> في الشهر، بدون أي عميل جديد.`}
+function coach(r){const s=n(r.s),p=P(r),one=Math.round(O(r));if(n(r.inv)&&n(r.onep)>0&&n(r.onep)<40)return'فاتورة القطعة الواحدة تحت 40%، أمورك طيبة ✅ استمر.';if(!s||!p||!one)return'أدخل المبيعات والقطع وفواتير القطعة الواحدة ليظهر لك الرقم.';
+const N=need(r);return`عشان تنزل القطعة الواحدة تحت 40% تحتاج تبيع قطعة ثانية في <b>${N.x} فاتورة</b> من فواتير القطعة الواحدة، يعني تقريباً <b>${f(N.amt)} ريال</b> إضافية، وتصير نسبتك ${f(N.rate,1)}% بدل ${f(N.now,1)}%.`}
 function emp(){const c=$('q').value.trim(),k=$('mo').value,box=$('emp');if(!c){box.innerHTML='';return}if(!D.e[c]){box.innerHTML='<p>ما فيه موظف بهذا الرقم. أضفه من الأسفل.</p>';return}
 const r=month(k).r[c]||{};
 box.innerHTML=`<h2>${D.e[c].replace(/</g,'&lt;')}</h2><div class="g">${F.map(([x,l])=>`<label>${l}<input data-k="${x}" inputmode="decimal" value="${String(r[x]||'').replace(/"/g,'')}"></label>`).join('')}</div><div id="res"></div><label>صورة الموظف (تظهر في بطاقته)<input type="file" id="ph" accept="image/*"></label>${photo(c)?'<img alt="" style="width:90px" src="'+photo(c)+'"><button id="phx">حذف الصورة</button>':''}<button id="eimg">صورة أداء الموظف</button><div id="eout"></div>`;
@@ -103,11 +105,11 @@ let DL=null;window.claude?.use?.('downloads').then(d=>DL=d).catch(()=>{});
 async function card(c,k){const r=month(k).r[c],o=$('eout');if(!r||!n(r.s)||!n(r.inv)){o.textContent='أدخل مبيعات الموظف وعدد فواتيره أولاً.';return}
 try{await document.fonts.load('700 40px Alexandria','أ');await document.fonts.load('400 30px Alexandria','أ')}catch(e){}
 const t=total(k),s=n(r.s),i=n(r.inv),u=P(r)/i,av=s/i,one=O(r)/i*100,ab=AB(r),gold='#d9b25f',ivory='#f6f0e2',soft='#a9c2b4';
-const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const x=cv.getContext('2d');x.direction='rtl';
+const cv=document.createElement('canvas');cv.width=1080;cv.height=2250;const x=cv.getContext('2d');x.direction='rtl';
 const box=(a,b,w,h,f)=>{x.fillStyle=f;x.beginPath();x.moveTo(a+28,b);x.arcTo(a+w,b,a+w,b+h,28);x.arcTo(a+w,b+h,a,b+h,28);x.arcTo(a,b+h,a,b,28);x.arcTo(a,b,a+w,b,28);x.fill()};
 const tx=(v,a,b,size,col,al='center',w=400)=>{x.font=w+' '+size+'px Alexandria,Tahoma';x.fillStyle=col;x.textAlign=al;x.fillText(v,a,b,960)};
-const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#14463a');g.addColorStop(1,'#07190f');x.fillStyle=g;x.fillRect(0,0,1080,1920);
-x.strokeStyle=gold;x.lineWidth=3;x.strokeRect(28,28,1024,1864);x.lineWidth=1;x.strokeRect(42,42,996,1836);
+const g=x.createLinearGradient(0,0,0,2250);g.addColorStop(0,'#14463a');g.addColorStop(1,'#07190f');x.fillStyle=g;x.fillRect(0,0,1080,2250);
+x.strokeStyle=gold;x.lineWidth=3;x.strokeRect(28,28,1024,2194);x.lineWidth=1;x.strokeRect(42,42,996,2166);
 tx('الماجد للعود',540,130,52,gold,'center',700);tx('بطاقة أداء '+k,540,185,28,soft);
 let im=null;if(photo(c)){im=new Image();im.src=photo(c);try{await im.decode()}catch(e){im=null}}
 if(im){x.save();x.beginPath();x.arc(190,295,100,0,7);x.clip();x.drawImage(im,90,195,200,200);x.restore();x.strokeStyle=gold;x.lineWidth=5;x.beginPath();x.arc(190,295,100,0,7);x.stroke()}
@@ -115,11 +117,14 @@ const nx=im?660:540;tx(D.e[c],nx,290,im?50:58,ivory,'center',700);tx('الرقم
 tx(f(s),540,480,120,gold,'center',700);tx('ريال مبيعاتك',540,535,30,soft);
 const rank=1+Object.values(month(k).r).filter(v=>n(v.s)>s).length,y=(D.m[prev(k)]||{r:{}}).r[c],ys=y?n(y.s):0,B=bal(r,k);
 tx(['🏆 البطل الأول','🥈 البطل الثاني','🥉 البطل الثالث'][rank-1]||'🚀 بطل قادم بقوة',540,605,38,ivory,'center',700);
-[[t.inv&&av<t.s/t.inv?'متوسط الفاتورة: ارفعه':'متوسط الفاتورة',f(av,0)],['UPT',f(u,2)],['عدد الفواتير',f(i)],['فاتورة القطعة الواحدة',f(one,1)+'%'],['من هدف الفرع',pct(s,n(month(k).tg))],['A01-B02 '+lvl(ab),f(ab,1)+'%']].forEach(([l,v],j)=>{const a=j%2?80:550,b=650+Math.floor(j/2)*170;box(a,b,450,150,'rgba(255,255,255,.07)');tx(v,a+225,b+75,52,ivory,'center',700);tx(l,a+225,b+122,26,soft)});
-CK.map((q,j)=>[C[j],n(r['c'+q])]).filter(v=>v[1]).sort((a,b)=>b[1]-a[1]).slice(0,4).forEach(([l,v],j)=>{const y=1210+j*72;tx(l,1000,y,28,ivory,'right');tx(f(v/s*100,0)+'%',80,y,28,gold,'left',700);box(190,y-24,600,28,'rgba(255,255,255,.08)');const w=Math.max(56,600*v/s);box(790-w,y-24,w,28,gold)});
+[['متوسط الفاتورة',f(av,0)],['UPT',f(u,2)],['عدد الفواتير',f(i)],['فاتورة القطعة الواحدة',f(one,1)+'%'],['من هدف الفرع',pct(s,n(month(k).tg))],['A01-B02 '+lvl(ab),f(ab,1)+'%']].forEach(([l,v],j)=>{const a=j%2?80:550,b=650+Math.floor(j/2)*170,ba0=t.inv?t.s/t.inv:0,bu0=t.inv?t.pc/t.inv:0,bo=t.inv?t.one/t.inv*100:0,sev=q=>q<.9?2:q<1?1:3,h=[ba0?sev(av/ba0):0,bu0?sev(u/bu0):0,0,one?(one<40?3:one<45?1:2):0,0,ab<85?2:ab<95?1:3][j];box(a,b,450,150,['rgba(255,255,255,.07)','rgba(235,105,90,.38)','#a32626','#1f7a4a'][h]);l+=['',' 🔸 أقل شوي',' 🔴 ضعيف',' ✅'][h];tx(v,a+225,b+75,52,ivory,'center',700);tx(l,a+225,b+122,26,soft)});
+CK.forEach((q,j)=>{const v=n(r['c'+q]),y=1190+j*58,bs=t.s?t['c'+q]/t.s:0,q2=bs?(v/s)/bs:(v?1:0),h=!v||q2<.5?2:q2<.8?1:0,col=[gold,'#f0968a','#ff5349'][h];tx((h>1?'🔴 ':h?'🔸 ':'')+C[j],1000,y,28,h?col:ivory,'right');tx(f(v/s*100,v&&v/s<.01?1:0)+'%',80,y,28,col,'left',700);box(190,y-24,600,28,h>1?'rgba(255,83,73,.35)':'rgba(255,255,255,.08)');if(v){const w=Math.max(56,600*v/s);box(790-w,y-24,w,28,col)}});
+{const G=gap(c,k),ba1=t.inv?t.s/t.inv:0,bu1=t.inv?t.pc/t.inv:0,one1=Math.round(O(r));box(80,1590,920,180,'rgba(255,255,255,.07)');
+[['تحليل وضعك',34,gold],[G?.name?'اللي قبلك متقدم بـ'+f(G.diff)+' ريال'+(G.text?': '+G.text:''):'أنت في الصدارة، حافظ عليها',26,ivory],[one>=40&&one1&&P(r)?'للنزول تحت 40%: قطعة ثانية في '+need(r).x+' فاتورة ≈ '+f(need(r).amt)+' ريال':one&&one<40?'القطعة الواحدة تحت 40%، أمورك طيبة ✅':'استمر على عرض القطعة الثانية',26,gold]].forEach(([v,z,col],j)=>tx(v,540,1640+j*50,z,col,'center',j?400:700))}
+x.translate(0,330);
 const bu=t.inv?t.pc/t.inv:0,ba=t.inv?t.s/t.inv:0;
 const good=u>=bu?'تميزت في عدد القطع بالفاتورة':av>=ba?'متوسط فاتورتك أعلى من متوسط الفرع':'حضورك ومبيعاتك إضافة حقيقية للفريق';
-const goal=ab<95?'هدفك القادم: ارفع محقق A01-B02 إلى 95%.':one>30?'هدفك القادم: اعرض قطعة ثانية على كل عميل.':'هدفك القادم: حافظ على مستواك وساعد زميلك.';
+const goal=ab<95?'هدفك القادم: ارفع محقق A01-B02 إلى 95%.':one>=40?'هدفك القادم: اعرض قطعة ثانية على كل عميل.':'هدفك القادم: حافظ على مستواك وساعد زميلك.';
 box(80,1460,920,360,ivory);const first=D.e[c].split(' ')[0];
 [['يعطيك العافية يا '+first,40,700],[B.strong?'مبدع في: '+B.strong+'، كفو!':good+'.',32,400],...(()=>{const all=[B.zero,B.low].filter(Boolean).join('، ').split('، ').filter(Boolean),main=gap(c,k)?.first||all[0],rest=all.filter(v=>v!==main);return[[main?'🎯 تحديك هذا الأسبوع: '+main:'🎯 تحديك: حافظ على القمة',38,700],[rest.length?'وبعدها ارفع: '+rest.join('، '):'أقسامك الباقية قوية، كفو!',26,400]]})(),[!ys?goal:s>=ys?'تفوقت على العام الماضي بنسبة '+pct(s-ys,ys):'باقي '+f(ys-s)+' ريال وتتجاوز رقمك العام الماضي.',30,400],['نثق فيك، والقمة تليق بك.',34,700]].forEach(([v,z,w],j)=>tx(v,540,1515+j*55,z,'#14463a','center',w));
 tx('مع تحيات مدير الفرع',540,1855,26,soft);
